@@ -65,7 +65,6 @@ def process_video(file_path: str = ''):
                 RIGHT_FIT_HISTORY.pop(0)
             right_fit_smoothed = np.mean(RIGHT_FIT_HISTORY, axis=0)
 
-            # --- D. USE SOFT COEFFICIENTS---
             left_fitx = left_fit_smoothed[0]*ploty**2 + left_fit_smoothed[1]*ploty + left_fit_smoothed[2]
             right_fitx = right_fit_smoothed[0]*ploty**2 + right_fit_smoothed[1]*ploty + right_fit_smoothed[2]
 
@@ -75,18 +74,17 @@ def process_video(file_path: str = ''):
 
             final_result = draw_final_lines(frame, warped_frame, Minv, left_fitx, right_fitx, ploty)
 
-            # A. Calcular Confianza y Banderas
             left_detected, right_detected, left_conf, right_conf = calculate_confidence_and_flags(
                 left_inds, right_inds, frame_height, frame_width
             )
 
-            # B. Escribir la fila en el CSV
             csv_writer.write_row(left_detected, right_detected, left_conf, right_conf, center_offset_m)
 
 
             left_fit_prev = left_fit_smoothed
             right_fit_prev = right_fit_smoothed
 
+            #Modify only if you want to have a reduced sensibility for changing direction
             DEVIATION_THRESHOLD_M = 0.30
 
             if abs(center_offset_m) > DEVIATION_THRESHOLD_M:
@@ -109,7 +107,7 @@ def process_video(file_path: str = ''):
             cv2.putText(final_result, alert_text, alert_pos, font, font_scale,
             alert_color, font_thickness, cv2.LINE_AA)
 
-            cv2.imshow('LKA Pipeline - Final Result', final_result)
+            cv2.imshow('LKA Pipeline - Final Result', processed_binary)
             if cv2.waitKey(25) & 0xFF == ord('q'):
                 break
         else:
